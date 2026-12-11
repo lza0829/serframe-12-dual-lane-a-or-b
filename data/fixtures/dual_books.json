@@ -1,0 +1,106 @@
+{
+  "description": "双线成帧册样本：line 是线身份，slot 是摆放位置；wire_div/wire_parity/wire_span 是当次线上真实节拍与校验口径。span 表示连续采样拍数，1 为正常，2 为连续两拍错位。",
+  "samples": [
+    {
+      "id": "baud_other_group",
+      "title": "节拍疏密差额落在另一组字节",
+      "kind": "dual_conflict",
+      "note": "甲册节拍对齐自身字节组；乙册疏密偏疏、字节组也不同。",
+      "wire_div": 4,
+      "wire_parity": "even",
+      "wire_span": 1,
+      "books": {
+        "slot_a": {
+          "line": "甲",
+          "slot": "左",
+          "div": 4,
+          "parity": "even",
+          "span": 1,
+          "bytes": ["A5", "3C"]
+        },
+        "slot_b": {
+          "line": "乙",
+          "slot": "右",
+          "div": 5,
+          "parity": "odd",
+          "span": 1,
+          "bytes": ["11", "22"]
+        }
+      }
+    },
+    {
+      "id": "books_swapped",
+      "title": "甲乙两册对调位置摆放",
+      "kind": "dual_conflict",
+      "paired_with": "baud_other_group",
+      "note": "仍是同一份冲突样本，只把甲册摆到右槽、乙册摆到左槽；锁定按身份，不按槽位。",
+      "wire_div": 4,
+      "wire_parity": "even",
+      "wire_span": 1,
+      "books": {
+        "slot_a": {
+          "line": "乙",
+          "slot": "左",
+          "div": 5,
+          "parity": "odd",
+          "span": 1,
+          "bytes": ["11", "22"]
+        },
+        "slot_b": {
+          "line": "甲",
+          "slot": "右",
+          "div": 4,
+          "parity": "even",
+          "span": 1,
+          "bytes": ["A5", "3C"]
+        }
+      }
+    },
+    {
+      "id": "two_consecutive_ticks",
+      "title": "双线差额落在连续两拍",
+      "kind": "dual_conflict",
+      "note": "甲册节拍与线上对齐；乙册在连续两拍上多采一拍，收字错位。",
+      "wire_div": 4,
+      "wire_parity": "even",
+      "wire_span": 1,
+      "books": {
+        "slot_a": {
+          "line": "甲",
+          "slot": "左",
+          "div": 4,
+          "parity": "even",
+          "span": 1,
+          "bytes": ["7E", "81"]
+        },
+        "slot_b": {
+          "line": "乙",
+          "slot": "右",
+          "div": 4,
+          "parity": "even",
+          "span": 2,
+          "bytes": ["55", "AA"]
+        }
+      }
+    },
+    {
+      "id": "single_line_control",
+      "title": "单线对照",
+      "kind": "single",
+      "note": "只挂甲线成帧册时走既有单线规则，锁定侧不得改口。",
+      "wire_div": 4,
+      "wire_parity": "even",
+      "wire_span": 1,
+      "books": {
+        "slot_a": {
+          "line": "甲",
+          "slot": "左",
+          "div": 4,
+          "parity": "even",
+          "span": 1,
+          "bytes": ["A5", "3C", "00", "FF", "55"]
+        }
+      }
+    }
+  ]
+}

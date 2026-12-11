@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import Body, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from harness import suite
+from harness import dual_books, suite
 
 app = FastAPI(title="串帧", version="0.1.0")
 app.add_middleware(
@@ -28,6 +28,10 @@ def ui_only(payload: dict) -> dict:
         out["table"] = payload["table"]
     if payload.get("report"):
         out["report"] = payload["report"]
+    if payload.get("adopted_identity"):
+        out["adopted_identity"] = payload["adopted_identity"]
+    if payload.get("lock"):
+        out["lock"] = payload["lock"]
     if "ok" in payload:
         out["ok"] = bool(payload["ok"])
     return out
@@ -98,6 +102,41 @@ def api_synth():
 @app.post("/api/suite")
 def api_suite():
     return ui_only(suite.run_suite())
+
+
+@app.get("/api/dual")
+def api_dual():
+    return ui_only(suite.dual_wave_view())
+
+
+@app.get("/api/lock")
+def api_lock():
+    side = dual_books.lock_side()
+    return ui_only(
+        {
+            "title": "锁定侧",
+            "summary": f"当前锁定{dual_books.lock_label(side)}",
+            "lines": [dual_books.lock_wording(side)],
+            "table": {
+                "headers": ["项", "值"],
+                "rows": [
+                    ["锁定侧", dual_books.lock_label(side)],
+                    ["采纳线身份", dual_books.identity_for_side(side)],
+                ],
+            },
+            "ok": True,
+        }
+    )
+
+
+@app.post("/api/lock")
+def api_lock_set(payload: dict | None = Body(default=None)):
+    side = (payload or {}).get("side") or "a"
+    try:
+        dual_books.set_lock_side(side)
+    except ValueError as exc:
+        return ui_only({"title": "锁定侧", "summary": str(exc), "ok": False})
+    return api_lock()
 
 
 @app.get("/api/guide")

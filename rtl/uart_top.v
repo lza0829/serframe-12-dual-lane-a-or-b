@@ -9,6 +9,7 @@ module uart_top (
     input  wire       odd_mode,
     input  wire       loopback,
     input  wire       ext_line_in,
+    input  wire       dual_lock_b,
     output wire       line_out,
     output wire       tx_busy,
     output wire       tx_done,
@@ -18,13 +19,15 @@ module uart_top (
     output wire       frame_err,
     output wire       parity_err,
     output wire       break_seen,
-    output wire       sticky
+    output wire       sticky,
+    output wire [1:0] adopted_line
 );
     wire tick;
     wire parity_bit;
     wire line_rx;
     wire mid_p;
     wire [7:0] lane_a, lane_b;
+    wire [1:0] lane_sel;
 
     baud_gen u_baud (
         .clk(clk), .rst_n(rst_n), .enable(1'b1), .tick(tick)
@@ -68,12 +71,16 @@ module uart_top (
     );
 
     dual_lane u_dual (
-        .clk(clk), .rst_n(rst_n), .a_in(tx_data), .b_in(rx_data),
-        .a_out(lane_a), .b_out(lane_b)
+        .clk(clk), .rst_n(rst_n), .lock_b(dual_lock_b),
+        .a_in(tx_data), .b_in(rx_data),
+        .a_out(lane_a), .b_out(lane_b),
+        .adopted_line(lane_sel)
     );
 
     batch_lane u_batch (
         .clk(clk), .rst_n(rst_n), .pack_id(4'd1), .pack_bad(1'b0),
-        .accepted_id(accepted_id), .reject(batch_reject)
+        .line_sel(lane_sel),
+        .accepted_id(accepted_id), .reject(batch_reject),
+        .adopted_line(adopted_line)
     );
 endmodule

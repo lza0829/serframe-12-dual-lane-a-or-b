@@ -22,6 +22,7 @@ const NAV = [
   ["/break", "断流标记"],
   ["/loop", "回路对读"],
   ["/neighbor", "邻线禁串"],
+  ["/dual", "双线对读"],
   ["/synth", "综合晾单"],
   ["/suite", "通关并卷"],
   ["/guide", "入门说明"],
@@ -117,6 +118,42 @@ function Page({ title, path, method = "GET", runLabel }) {
   );
 }
 
+function DualPage() {
+  const { data, err, busy, load } = useUi("/api/dual");
+  const [side, setSide] = useState("");
+  const switchLock = async (next) => {
+    setSide(next);
+    try {
+      await api("/api/lock", {
+        method: "POST",
+        body: JSON.stringify({ side: next }),
+      });
+    } finally {
+      setSide("");
+      load();
+    }
+  };
+  return (
+    <Panel
+      title="双线对读"
+      data={data}
+      err={err}
+      busy={busy}
+      onRefresh={load}
+      extra={
+        <>
+          <button type="button" disabled={busy || !!side} onClick={() => switchLock("a")}>
+            锁甲线
+          </button>
+          <button type="button" disabled={busy || !!side} onClick={() => switchLock("b")}>
+            锁乙线
+          </button>
+        </>
+      }
+    />
+  );
+}
+
 function Shell({ children }) {
   return (
     <div className="shell">
@@ -160,6 +197,7 @@ export default function App() {
           element={<Page title="断流标记" path="/api/break" method="POST" runLabel="跑断流" />}
         />
         <Route path="/loop" element={<Page title="回路对读" path="/api/loop" />} />
+        <Route path="/dual" element={<DualPage />} />
         <Route
           path="/neighbor"
           element={<Page title="邻线禁串" path="/api/neighbor" method="POST" runLabel="跑邻线" />}

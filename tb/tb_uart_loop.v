@@ -5,13 +5,15 @@ module tb_uart_loop;
     reg [7:0] din;
     wire line, tx_busy, tx_done, rx_busy, rx_done, ferr, perr, brk, sticky;
     wire [7:0] dout;
+    wire [1:0] lane_sel;
 
     uart_top dut (
         .clk(clk), .rst_n(rst_n), .tx_start(start), .tx_data(din),
         .use_parity(1'b1), .odd_mode(1'b0), .loopback(1'b1), .ext_line_in(1'b1),
         .line_out(line), .tx_busy(tx_busy), .tx_done(tx_done),
         .rx_data(dout), .rx_busy(rx_busy), .rx_done(rx_done),
-        .frame_err(ferr), .parity_err(perr), .break_seen(brk), .sticky(sticky)
+        .frame_err(ferr), .parity_err(perr), .break_seen(brk), .sticky(sticky),
+        .dual_lock_b(1'b0), .adopted_line(lane_sel)
     );
 
     initial clk = 0;
